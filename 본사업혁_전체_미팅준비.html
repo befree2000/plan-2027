@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>본사업무혁신부 — 2027 방향 논의</title>
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59,130,246,0.1);
+    --accent2: #6366f1;
+    --warn: #f59e0b;
+    --warn-soft: rgba(245,158,11,0.08);
+    --green: #10b981;
+    --green-soft: rgba(16,185,129,0.08);
+    --red: #ef4444;
+    --red-soft: rgba(239,68,68,0.08);
+    --purple: #8b5cf6;
+    --purple-soft: rgba(139,92,246,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  .topnav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,15,30,0.95);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 56px;
+  }
+  .nav-brand { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.3px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 6px 18px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; background: transparent; color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active { background: var(--accent-soft); color: var(--accent); }
+  .nav-tab.sys.active { background: var(--purple-soft); color: var(--purple); }
+  .nav-tab.data.active { background: var(--green-soft); color: var(--green); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 32px 100px; }
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+  }
+  .block { margin-bottom: 60px; }
+  .block-title {
+    font-size: 21px; font-weight: 800; color: #fff;
+    margin-bottom: 24px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .bnum {
+    width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* 히어로 */
+  .hero { margin-bottom: 68px; }
+  .hero h1 { font-size: 38px; font-weight: 800; line-height: 1.25; color: #fff; margin-bottom: 16px; }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p { font-size: 16px; color: var(--text-dim); max-width: 560px; line-height: 1.65; }
+  .hero .meta { margin-top: 14px; font-size: 12px; color: var(--text-muted); }
+
+  /* 성과 그리드 — 두 영역 비교 */
+  .domain-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;
+  }
+  .domain-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .domain-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .domain-header.sys { color: var(--purple); background: var(--purple-soft); }
+  .domain-header.data { color: var(--green); background: var(--green-soft); }
+  .domain-items { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .domain-item {}
+  .domain-item .di-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+  .domain-item .di-desc { font-size: 12px; color: var(--text-dim); line-height: 1.55; }
+  .domain-item .di-num { font-size: 20px; font-weight: 800; color: var(--green); }
+  .domain-item .di-num.purple { color: var(--purple); }
+
+  /* 문제의식 카드 */
+  .prob-list { display: flex; flex-direction: column; gap: 14px; }
+  .prob-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px 24px;
+    display: grid; grid-template-columns: 36px 1fr; gap: 16px; align-items: start;
+  }
+  .prob-num {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; flex-shrink: 0;
+  }
+  .prob-num.green { background: var(--green-soft); color: var(--green); }
+  .prob-num.orange { background: var(--warn-soft); color: var(--warn); }
+  .prob-num.red { background: var(--red-soft); color: var(--red); }
+  .prob-body h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .prob-body .context { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; line-height: 1.6; }
+  .prob-body .insight {
+    font-size: 13px; color: var(--accent);
+    padding: 10px 14px; background: var(--accent-soft); border-radius: 6px; line-height: 1.6;
+  }
+  .prob-body .insight::before { content: '→ '; font-weight: 700; }
+  .prob-body .insight.warn { color: var(--warn); background: var(--warn-soft); }
+
+  /* 방향 히어로 */
+  .direction-hero {
+    background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(99,102,241,0.08));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 16px; padding: 36px 40px; margin-bottom: 20px;
+  }
+  .direction-hero .quote { font-size: 22px; font-weight: 800; color: #fff; line-height: 1.4; margin-bottom: 12px; }
+  .direction-hero .quote em { color: var(--accent); font-style: normal; }
+  .direction-hero p { font-size: 14px; color: var(--text-dim); line-height: 1.65; }
+
+  .direction-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px;
+  }
+  .direction-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 20px;
+  }
+  .direction-item .di-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+  .direction-item .di-val { font-size: 14px; font-weight: 600; color: #fff; }
+  .direction-item.sys { border-color: rgba(139,92,246,0.3); }
+  .direction-item.sys .di-label { color: var(--purple); }
+  .direction-item.data { border-color: rgba(16,185,129,0.3); }
+  .direction-item.data .di-label { color: var(--green); }
+
+  /* 어젠다 카드 */
+  .agenda-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 24px;
+  }
+  .agenda-header {
+    padding: 18px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .agenda-num {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 14px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .agenda-num.purple { background: var(--purple-soft); color: var(--purple); }
+  .agenda-num.green { background: var(--green-soft); color: var(--green); }
+  .agenda-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .agenda-body { padding: 20px 24px; }
+
+  /* 3단 질문 */
+  .q-row {
+    display: grid; grid-template-columns: 64px 1fr; gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .q-row:last-of-type { border-bottom: none; }
+  .q-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; padding-top: 2px;
+  }
+  .q-label.def { color: var(--accent); }
+  .q-label.judge { color: var(--warn); }
+  .q-label.change { color: var(--green); }
+  .q-text { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+  /* 도출·숙제 박스 */
+  .output-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .output-box {
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .output-box.today { background: var(--green-soft); border: 1px solid rgba(16,185,129,0.2); }
+  .output-box.hw { background: var(--warn-soft); border: 1px solid rgba(245,158,11,0.2); }
+  .output-box .ob-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .output-box.today .ob-label { color: var(--green); }
+  .output-box.hw .ob-label { color: var(--warn); }
+  .output-box .ob-text { font-size: 13px; line-height: 1.6; }
+  .output-box.today .ob-text { color: #a7f3d0; }
+  .output-box.hw .ob-text { color: #fde68a; }
+
+  /* 시스템 현황 테이블 */
+  .sys-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .sys-table th {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-muted); padding: 10px 14px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .sys-table td {
+    font-size: 13px; padding: 11px 14px; vertical-align: top;
+    border-bottom: 1px solid rgba(31,45,69,0.6); line-height: 1.55;
+  }
+  .sys-table tr:last-child td { border-bottom: none; }
+  .sys-name { font-weight: 700; color: #fff; }
+  .sys-desc { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+  .status-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 10px; border-radius: 4px;
+  }
+  .status-tag.active { background: var(--green-soft); color: var(--green); }
+  .status-tag.dev { background: var(--purple-soft); color: var(--purple); }
+
+  /* 서비스 고객 맵 테이블 */
+  .map-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px; margin-top: 20px;
+  }
+  .map-draft-note {
+    font-size: 12px; color: var(--warn); background: var(--warn-soft);
+    border: 1px solid rgba(245,158,11,0.2); border-radius: 6px;
+    padding: 8px 12px; margin-bottom: 14px;
+  }
+  .svc-table { width: 100%; border-collapse: collapse; }
+  .svc-table th {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--text-muted); padding: 10px 14px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .svc-table td {
+    font-size: 13px; padding: 11px 14px; vertical-align: top;
+    border-bottom: 1px solid rgba(31,45,69,0.6); line-height: 1.55;
+  }
+  .svc-table tr:last-child td { border-bottom: none; }
+  .svc-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px; margin: 1px 2px 1px 0;
+  }
+  .svc-tag.blue { background: var(--accent-soft); color: var(--accent); }
+  .svc-tag.green { background: var(--green-soft); color: var(--green); }
+  .svc-tag.orange { background: var(--warn-soft); color: var(--warn); }
+  .svc-tag.purple { background: rgba(99,102,241,0.1); color: #818cf8; }
+  .svc-name { font-weight: 700; color: #fff; }
+  .svc-desc { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+  /* AI 협업 박스 */
+  .collab-box {
+    background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(59,130,246,0.06));
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 12px; padding: 20px 24px;
+    margin-top: 16px;
+  }
+  .collab-box .cb-title { font-size: 14px; font-weight: 700; color: #a5b4fc; margin-bottom: 8px; }
+  .collab-box .cb-text { font-size: 13px; color: var(--text-dim); line-height: 1.65; }
+
+  /* stat */
+  .stat-row { display: flex; gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px; flex: 1;
+  }
+  .stat-card .sv { font-size: 32px; font-weight: 800; color: var(--green); line-height: 1; margin-bottom: 6px; }
+  .stat-card .sl { font-size: 12px; color: var(--text-muted); }
+
+  /* 비밀번호 오버레이 */
+  .pw-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(10,15,30,0.92); backdrop-filter: blur(16px);
+    align-items: center; justify-content: center;
+  }
+  .pw-overlay.active { display: flex; }
+  .pw-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 40px 48px; text-align: center;
+    display: flex; flex-direction: column; gap: 14px; min-width: 300px;
+  }
+  .pw-box h3 { font-size: 16px; font-weight: 700; color: #fff; }
+  .pw-box p { font-size: 13px; color: var(--text-muted); }
+  .pw-input {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; color: var(--text);
+    font-size: 22px; text-align: center; letter-spacing: 10px;
+    outline: none; width: 100%;
+  }
+  .pw-input:focus { border-color: var(--accent); }
+  .pw-btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  .pw-btn:hover { opacity: 0.85; }
+  .pw-cancel {
+    background: transparent; color: var(--text-muted); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; font-size: 13px; cursor: pointer;
+    transition: color 0.15s;
+  }
+  .pw-cancel:hover { color: var(--text); }
+  .pw-error { font-size: 12px; color: var(--red); min-height: 16px; }
+
+  .section-divider {
+    border: none; border-top: 1px solid var(--border); margin: 40px 0;
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 32px 16px 80px; }
+    .hero h1 { font-size: 26px; }
+    .output-row { grid-template-columns: 1fr; }
+    .direction-row { grid-template-columns: 1fr; }
+    .domain-grid { grid-template-columns: 1fr; }
+    .stat-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-brand">본사업무혁신부 · 2027</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="show('present', this, '')">발표</button>
+    <button class="nav-tab sys" onclick="show('sys', this, 'locked')">공통업무시스템</button>
+    <button class="nav-tab data" onclick="show('data', this, 'locked')">데이터</button>
+  </div>
+</nav>
+
+<!-- ===== 발표 패널 ===== -->
+<div id="present" class="panel active">
+<div class="wrap">
+
+  <div class="hero">
+    <div class="section-label">2027 사업 방향 논의 · 본사업무혁신부</div>
+    <h1>우리는 무엇을 하는<br><em>팀인가</em></h1>
+    <p>조직 개편을 앞두고, 우리가 해온 것을 정직하게 돌아봅니다.</p>
+    <div class="meta">2026년 12월 · 본사업무혁신부</div>
+  </div>
+
+  <!-- 블록 1: 2026년 우리가 해온 것들 -->
+  <div class="block">
+    <div class="block-title"><div class="bnum">1</div>2026년 — 우리가 해온 것들</div>
+
+    <div class="domain-grid">
+      <!-- 공통업무시스템 영역 -->
+      <div class="domain-box">
+        <div class="domain-header sys">공통업무시스템</div>
+        <div class="domain-items">
+          <div class="domain-item">
+            <div class="di-num purple">162%</div>
+            <div class="di-title">WINK 업무개발 (DTS)</div>
+            <div class="di-desc">설계 323건 · 개발 218건<br>수요관리 프로세스 수립 완료</div>
+          </div>
+          <div class="domain-item">
+            <div class="di-title">MDM 기준체계 수립</div>
+            <div class="di-desc">거래상대방 마스터 정리 완료<br>원장 데이터 정리 → RMS 적용</div>
+          </div>
+          <div class="domain-item">
+            <div class="di-title">리스크 기초데이터 구축</div>
+            <div class="di-desc">크레딧 익스포져 개선 구축 완료</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 데이터 영역 -->
+      <div class="domain-box">
+        <div class="domain-header data">데이터</div>
+        <div class="domain-items">
+          <div class="domain-item">
+            <div class="di-num">159%</div>
+            <div class="di-title">BI 보고서 개발</div>
+            <div class="di-desc">215개 신규·수정 개발<br>50,809시간 절감 · 101,618회 조회</div>
+          </div>
+          <div class="domain-item">
+            <div class="di-title">Smart Query</div>
+            <div class="di-desc">현업 직접 활용 환경 제공</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 블록 2: 그 안에서 흐릿했던 것 -->
+  <div class="block">
+    <div class="block-title"><div class="bnum">2</div>그 안에서 흐릿했던 것</div>
+    <div class="prob-list">
+
+      <div class="prob-card">
+        <div class="prob-num orange">①</div>
+        <div class="prob-body">
+          <h3>정체성 없이 역할을 쌓아왔다</h3>
+          <div class="context">
+            성과의 대부분이 사실 공통업무시스템 영역이었다. 그런데 우리는 그걸 그렇게 부르지 않았다.
+            데이터 역할(BI·SQL·KIDA)을 추가하며 존재감을 만들어왔지만, "우리가 무엇을 하는 팀인가"라는 질문에는 명확히 답하지 못했다.
+          </div>
+          <div class="insight warn">큰 틀을 잡지 못한 것은 리더의 책임이다. 그 안에서 직원들은 KPI를 달성했고, 성과도 냈다.</div>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-num red">②</div>
+        <div class="prob-body">
+          <h3>데이터와 업무시스템이 같은 그릇 안에</h3>
+          <div class="context">
+            데이터를 다루는 팀과 공통업무시스템을 운영하는 팀이 하나의 부서 이름 아래 각자 돌아왔다.
+            얽혀 있으니 각자의 방향도, 역할도 흐릿해질 수밖에 없었다.
+          </div>
+          <div class="insight">정체성이 없으면 방향도 없다. 각자의 이름이 필요하다.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 블록 3: 그래서 나눈다 -->
+  <div class="block">
+    <div class="block-title"><div class="bnum">3</div>그래서 나눈다</div>
+
+    <div class="direction-hero">
+      <div class="quote">2027년, 우리는<br><em>각자의 이름으로 선다</em></div>
+      <p>데이터와 공통업무시스템 — 두 영역의 정체성을 명확히 나누고,<br>각자의 미션 위에서 2027년을 시작합니다.</p>
+    </div>
+
+    <div class="direction-row">
+      <div class="direction-item sys">
+        <div class="di-label">본사업무혁신부</div>
+        <div class="di-val">공통업무시스템의 구축 및 업무개발</div>
+      </div>
+      <div class="direction-item data">
+        <div class="di-label">AI/DATA혁신부 (이관)</div>
+        <div class="di-val">데이터 서비스 · AI 연계 인프라</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== 공통업무시스템 미팅 패널 ===== -->
+<div id="sys" class="panel">
+<div class="wrap">
+
+  <div class="hero">
+    <div class="section-label" style="color:var(--purple)">미팅 진행 · 공통업무시스템</div>
+    <h1>공통업무시스템,<br><em>2027년은 무엇을 할 것인가</em></h1>
+    <p>WINK·MDM·법인영업정보시스템 — 각 시스템의 현황을 짚고 2027 방향을 함께 정합니다.</p>
+    <div class="meta">2026년 12월 · 본사업무혁신부</div>
+  </div>
+
+  <!-- 어젠다 1 -->
+  <div class="agenda-card">
+    <div class="agenda-header">
+      <div class="agenda-num purple">1</div>
+      <div class="agenda-title">우리가 담당하는 시스템들 — 현황 점검</div>
+    </div>
+    <div class="agenda-body">
+
+      <div class="q-row">
+        <div class="q-label def">정의</div>
+        <div class="q-text">현재 본사업혁이 담당하는 공통업무시스템의 범위는 어디까지인가? WINK(DTS)·MDM·법인영업정보시스템 외에 담당하고 있거나 담당해야 할 시스템이 있는가?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label judge">판단</div>
+        <div class="q-text">각 시스템별로 현재 상태는 어떠한가? 운영 중인 것, 고도화가 필요한 것, 새로 구축이 필요한 것을 구분할 수 있는가?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label change">변화</div>
+        <div class="q-text">지금까지 "MDM팀", "WINK팀"처럼 각자 돌아가던 방식에서, "공통업무시스템"이라는 하나의 미션 아래 묶이면 무엇이 달라지는가?</div>
+      </div>
+
+      <table class="sys-table">
+        <thead>
+          <tr>
+            <th style="width:160px">시스템</th>
+            <th>현재 상태</th>
+            <th style="width:100px">주 역할</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="sys-name">WINK (DTS)</div>
+              <div class="sys-desc">본사 공통 업무 채널</div>
+            </td>
+            <td style="color:var(--text-dim)">운영 중. DTS 통해 업무개발 수요관리. 26년 설계 323건·개발 218건 수행.</td>
+            <td><span class="status-tag dev">업무개발</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="sys-name">MDM</div>
+              <div class="sys-desc">거래상대방 마스터 관리</div>
+            </td>
+            <td style="color:var(--text-dim)">기준체계 수립 완료. 원장 데이터 정리 → RMS 적용. 업무시스템 간 마스터 정합성 관리.</td>
+            <td><span class="status-tag dev">업무개발</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="sys-name">법인영업정보시스템</div>
+              <div class="sys-desc">법인 고객 영업 지원</div>
+            </td>
+            <td style="color:var(--text-dim)">기구축 운영 중. 업무개발 수요 지속 발생.</td>
+            <td><span class="status-tag dev">업무개발</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="output-row">
+        <div class="output-box today">
+          <div class="ob-label">오늘 도출</div>
+          <div class="ob-text">담당 시스템 범위 확정 + 각 시스템 현황 보완</div>
+        </div>
+        <div class="output-box hw">
+          <div class="ob-label">숙제</div>
+          <div class="ob-text">누락된 담당 시스템·과제 목록 추가 정리</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 어젠다 2 -->
+  <div class="agenda-card">
+    <div class="agenda-header">
+      <div class="agenda-num purple">2</div>
+      <div class="agenda-title">2027년 — 각 시스템별 방향과 과제</div>
+    </div>
+    <div class="agenda-body">
+
+      <div class="q-row">
+        <div class="q-label def">정의</div>
+        <div class="q-text">각 시스템별로 2027년에 해야 할 업무개발 과제는 무엇인가? 현재 쌓인 수요 중 우선순위가 높은 것은?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label judge">판단</div>
+        <div class="q-text">27년 안에 할 수 있는 것과 없는 것은? 인력·기술 관점에서 한계가 있는 과제는 무엇인가? 새로운 공통업무시스템 구축이 필요한 영역이 있는가?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label change">변화</div>
+        <div class="q-text">각 시스템 담당 팀이 "공통업무시스템"이라는 하나의 정체성 아래 협업할 수 있는 방식은? 수요관리·개발 프로세스를 통합할 수 있는가?</div>
+      </div>
+
+      <div class="output-row">
+        <div class="output-box today">
+          <div class="ob-label">오늘 도출</div>
+          <div class="ob-text">시스템별 2027 과제 후보 목록 + 우선순위 초안</div>
+        </div>
+        <div class="output-box hw">
+          <div class="ob-label">숙제</div>
+          <div class="ob-text">
+            · 각 시스템별 미처리 수요 목록화<br>
+            · 신규 구축 필요 영역 검토<br>
+            · 팀 간 협업 가능 과제 정리
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== 데이터 미팅 패널 ===== -->
+<div id="data" class="panel">
+<div class="wrap">
+
+  <div class="hero">
+    <div class="section-label" style="color:var(--green)">미팅 진행 · 데이터</div>
+    <h1>우리가 닿아온 고객,<br>그리고 <em>닿지 못한 고객</em></h1>
+    <p>26년 성과가 가리키는 방향을 함께 정리합니다.</p>
+    <div class="meta">2026년 12월 · 본사업무혁신부 · 데이터</div>
+  </div>
+
+  <!-- 성과 수치 -->
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="sv">156%</div>
+      <div class="sl">Smart Query 목표 달성률</div>
+    </div>
+    <div class="stat-card">
+      <div class="sv">170%</div>
+      <div class="sl">BI 보고서 목표 달성률</div>
+    </div>
+  </div>
+
+  <!-- 어젠다 1 -->
+  <div class="agenda-card">
+    <div class="agenda-header">
+      <div class="agenda-num green">1</div>
+      <div class="agenda-title">우리가 닿아온 고객, 그리고 닿지 못한 고객</div>
+    </div>
+    <div class="agenda-body">
+
+      <div class="q-row">
+        <div class="q-label def">정의</div>
+        <div class="q-text">지금까지 우리가 데이터를 서빙해온 고객은 누구인가? 서비스 단위로 정리하면 어떻게 되는가?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label judge">판단</div>
+        <div class="q-text">KIDA·직접제공에 집중한 결과, 닿지 못한 고객과 시스템은 무엇인가? AI 서비스·각종 플랫폼·전사 직원 중 아직 연결되지 않은 수요는?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label change">변화</div>
+        <div class="q-text">데이터를 필요로 하는 고객이 KIDA 현업 외에도 AI 서비스·각종 시스템·전사 직원까지 넓어진다면 — 27년에 우선적으로 공략할 타겟은 어디인가?</div>
+      </div>
+
+      <div class="map-label">서비스별 고객 맵 — 초안 (검토·보완 필요)</div>
+      <div class="map-draft-note">⚠ 수요층 데이터를 서비스 단위로 재구조화한 초안입니다. 오늘 미팅에서 함께 검토하고 보완합니다.</div>
+
+      <table class="svc-table">
+        <thead>
+          <tr>
+            <th style="width:160px">서비스</th>
+            <th>고객</th>
+            <th>현황</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="svc-name">데이터마트</div>
+              <div class="svc-desc">본부 실적·업무 마트 개발·제공</div>
+            </td>
+            <td>
+              <span class="svc-tag blue">투자금융본부</span>
+              <span class="svc-tag blue">에쿼티파생본부</span>
+              <span class="svc-tag purple">KIDA</span>
+            </td>
+            <td style="color:var(--text-dim)">분析DB → 디노도·KIDA 연결. 본부별 실적 마트 요구 지속.</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="svc-name">BI·시각화</div>
+              <div class="svc-desc">대시보드·보고서 개발·제공</div>
+            </td>
+            <td>
+              <span class="svc-tag blue">Communication본부</span>
+              <span class="svc-tag blue">에쿼티파생본부</span>
+              <span class="svc-tag blue">eBiz본부</span>
+              <span class="svc-tag blue">연금혁신본부</span>
+              <span class="svc-tag blue">리스크관리부</span>
+              <span class="svc-tag blue">법인고객부서</span>
+              <span class="svc-tag purple">KIDA</span>
+            </td>
+            <td style="color:var(--text-dim)">디노도·AUD·태블로 활용. 수요 가장 많은 서비스. 170% 달성.</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="svc-name">API</div>
+              <div class="svc-desc">데이터 API 제공 (엑셀·플랫폼 연동)</div>
+            </td>
+            <td>
+              <span class="svc-tag blue">투자금융본부</span>
+              <span class="svc-tag purple">KIDA</span>
+            </td>
+            <td style="color:var(--text-dim)">WINK TR → 엑셀·KIDA 연결. 범위·수요 아직 제한적.</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="svc-name">데이터분석</div>
+              <div class="svc-desc">분석 과제 직접 수행</div>
+            </td>
+            <td>
+              <span class="svc-tag green">한투앱 고객</span>
+              <span class="svc-tag blue">연금혁신본부</span>
+            </td>
+            <td style="color:var(--text-dim)">CDSW·S3 기반. 한투앱 트렌드·연금 AI 투자비서 등.</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="svc-name">Self BI</div>
+              <div class="svc-desc">현업이 직접 쓰는 도구 제공</div>
+            </td>
+            <td>
+              <span class="svc-tag blue">eBiz본부</span>
+              <span class="svc-tag orange">전사 직원</span>
+            </td>
+            <td style="color:var(--text-dim)">스마트쿼리·디노도. 156% 달성. KIDA 채널 내 집중.</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="svc-name">거버넌스</div>
+              <div class="svc-desc">L1 테이블 관리·데이터 프로세스</div>
+            </td>
+            <td>
+              <span class="svc-tag purple">KIDA</span>
+              <span class="svc-tag orange">전사</span>
+            </td>
+            <td style="color:var(--text-dim)">L1 테이블 등록 범위·프로세스 정비. 확장 필요.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="output-row">
+        <div class="output-box today">
+          <div class="ob-label">오늘 도출</div>
+          <div class="ob-text">서비스별 고객 맵 보완·확정 + 27년 우선 공략 타겟 합의</div>
+        </div>
+        <div class="output-box hw">
+          <div class="ob-label">숙제</div>
+          <div class="ob-text">서비스별 현황 보완 (누락 고객·신규 수요 추가)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 어젠다 2 -->
+  <div class="agenda-card">
+    <div class="agenda-header">
+      <div class="agenda-num green">2</div>
+      <div class="agenda-title">새 타겟을 공략하려면 무엇이 달라져야 하는가</div>
+    </div>
+    <div class="agenda-body">
+
+      <div class="q-row">
+        <div class="q-label def">정의</div>
+        <div class="q-text">어젠다 1에서 선택된 새 타겟(AI 서비스·시스템 등)이 데이터에 원하는 것은 무엇인가? 현재 우리가 제공하는 방식(KIDA 콘텐츠 직접 제공)과 어떤 차이가 있는가?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label judge">판단</div>
+        <div class="q-text">지금의 콘텐츠 직접 제공 방식으로는 AI·시스템 연계가 작동하지 않는다. 데이터 역할을 콘텐츠에서 인프라로 전환하려면 무엇이 선행되어야 하는가?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label change">변화</div>
+        <div class="q-text">27년 안에 준비 가능한 것과 중장기 과제로 넘길 것은? AI/DATA혁신부와의 협업이 필요한 영역은?</div>
+      </div>
+
+      <div class="collab-box">
+        <div class="cb-title">🤝 AI/DATA혁신부와 협업 세션 필요</div>
+        <div class="cb-text">AI 연계 선행 조건은 데이터팀 단독으로 답이 나오지 않는다. AI 기획팀·AI 엔지니어링팀이 플랫폼 관점에서 데이터에 무엇을 원하는지를 함께 논의해야 구체화된다.</div>
+      </div>
+
+      <div class="output-row">
+        <div class="output-box today">
+          <div class="ob-label">오늘 도출</div>
+          <div class="ob-text">새 타겟 공략을 위한 데이터팀 역할 초안 (콘텐츠→인프라 전환 범위)</div>
+        </div>
+        <div class="output-box hw">
+          <div class="ob-label">숙제</div>
+          <div class="ob-text">AI/DATA혁신부와 협업 세션 일정 조율 및 진행</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 어젠다 3 -->
+  <div class="agenda-card">
+    <div class="agenda-header">
+      <div class="agenda-num green">3</div>
+      <div class="agenda-title">새 일을 할 여력, 어떻게 만들 것인가</div>
+    </div>
+    <div class="agenda-body">
+
+      <div class="q-row">
+        <div class="q-label def">정의</div>
+        <div class="q-text">현재 우리가 현업 대신 직접 만들어 제공하는 SQL·BI 보고서의 규모와 유형은? Self BI·API화·거버넌스 중 현재 갖춘 것과 없는 것은?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label judge">판단</div>
+        <div class="q-text">현재 본사업혁이 현업 요청에 따라 SQL·BI 보고서를 직접 만들어 제공하는 구조가 상당 비중을 차지한다 — 이를 현업 스스로 생산·조회할 수 있는 Self BI 구조로 전환했을 때 확보되는 여력은 어느 정도인가? 전환 가능한 것과 아닌 것의 기준은?</div>
+      </div>
+      <div class="q-row">
+        <div class="q-label change">변화</div>
+        <div class="q-text">셀프화 전환 우선순위와 방식은? 팀별로 27년 안에 할 수 있는 것과 없는 것은? 무엇부터 시작할 것인가?</div>
+      </div>
+
+      <div class="output-row">
+        <div class="output-box today">
+          <div class="ob-label">오늘 도출</div>
+          <div class="ob-text">팀별 과제 후보 목록 + 셀프화 전환 우선순위 초안</div>
+        </div>
+        <div class="output-box hw">
+          <div class="ob-label">숙제 (데이터팀 내부)</div>
+          <div class="ob-text">
+            · 현재 우리가 직접 만들어주는 쿼리·BI 보고서 목록화 → 현업 셀프화 이관 가능 여부 판단<br>
+            · API화 우선순위 초안<br>
+            · 거버넌스 현황 점검 (L1 테이블 등록 현황)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- 비밀번호 오버레이 -->
+<div class="pw-overlay" id="pw-overlay">
+  <div class="pw-box">
+    <h3>🔒 미팅 진행 가이드</h3>
+    <p>접근 비밀번호를 입력하세요</p>
+    <input class="pw-input" type="password" id="pw-input" maxlength="4" placeholder="••••" />
+    <div class="pw-error" id="pw-error"></div>
+    <button class="pw-btn" onclick="checkPw()">확인</button>
+    <button class="pw-cancel" onclick="closePw()">취소</button>
+  </div>
+</div>
+
+<script>
+  let meetingUnlocked = false;
+  let pendingPanel = null;
+  let pendingBtn = null;
+
+  function show(id, btn, mode) {
+    if (mode === 'locked' && !meetingUnlocked) {
+      pendingPanel = id;
+      pendingBtn = btn;
+      document.getElementById('pw-overlay').classList.add('active');
+      document.getElementById('pw-input').value = '';
+      document.getElementById('pw-error').textContent = '';
+      setTimeout(() => document.getElementById('pw-input').focus(), 100);
+      return;
+    }
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function closePw() {
+    document.getElementById('pw-overlay').classList.remove('active');
+    document.getElementById('pw-error').textContent = '';
+    pendingPanel = null;
+    pendingBtn = null;
+  }
+
+  function checkPw() {
+    const val = document.getElementById('pw-input').value;
+    if (val === '2002') {
+      meetingUnlocked = true;
+      document.getElementById('pw-overlay').classList.remove('active');
+      if (pendingPanel) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(pendingPanel).classList.add('active');
+        if (pendingBtn) pendingBtn.classList.add('active');
+        pendingPanel = null;
+        pendingBtn = null;
+      }
+    } else {
+      document.getElementById('pw-error').textContent = '비밀번호가 맞지 않습니다';
+      document.getElementById('pw-input').value = '';
+      document.getElementById('pw-input').focus();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('pw-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkPw();
+    });
+  });
+</script>
+</body>
+</html>
